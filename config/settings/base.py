@@ -54,6 +54,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # request.negocio (RN-07): debe ir después de AuthenticationMiddleware.
+    "cuentas.middleware.NegocioMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # django-axes al final (RN-16).
@@ -83,9 +85,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Autenticación y sesiones
 # ---------------------------------------------------------------------------
 
-# P1: AUTH_USER_MODEL = "cuentas.Usuario"
-# Se define ANTES de la primera migración (regla dura §6.8 de AGENTS.md).
-# El modelo aún no existe en P0, por eso queda pendiente hasta P1.
+# Regla dura §6.8 de AGENTS.md: definido antes de la primera migración.
+AUTH_USER_MODEL = "cuentas.Usuario"
 
 AUTHENTICATION_BACKENDS = [
     # django-axes primero (RN-16).
