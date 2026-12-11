@@ -7,7 +7,7 @@ import itertools
 
 import pytest
 
-from cuentas.models import Negocio
+from cuentas.models import Negocio, Usuario
 from inventario.models import Producto
 
 _contador = itertools.count(1)
@@ -35,6 +35,19 @@ def negocio(negocio_factory):
 def otro_negocio(negocio_factory):
     """Un segundo negocio, distinto del fixture `negocio`."""
     return negocio_factory()
+
+
+@pytest.fixture
+def usuario_admin(negocio):
+    """Usuario administrador de prueba del negocio `negocio`."""
+    n = next(_contador)
+    return Usuario.objects.create_user(
+        email=f"admin{n}@prueba.cl",
+        nombre=f"Admin de prueba {n}",
+        password="PruebaLocal-2026",
+        negocio=negocio,
+        rol="admin",
+    )
 
 
 @pytest.fixture
