@@ -110,10 +110,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# RN-15: sesión expira a los 30 minutos de inactividad.
+# RN-15: sesión expira a los 30 minutos de inactividad (no al cerrar el navegador).
 SESSION_COOKIE_AGE = 30 * 60
 SESSION_SAVE_EVERY_REQUEST = True
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 LOGIN_URL = "/cuentas/login/"
 LOGIN_REDIRECT_URL = "/"
@@ -121,14 +121,20 @@ LOGOUT_REDIRECT_URL = "/cuentas/login/"
 
 # ---------------------------------------------------------------------------
 # django-axes (RN-16): bloqueo tras 5 intentos, 15 minutos.
-# En dev se desactiva con AXES_ENABLED = False (dev.py).
+# Activo en todos los entornos: es una regla del producto y se prueba en T-23.
 # ---------------------------------------------------------------------------
 
+AXES_ENABLED = True
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "cuentas/bloqueado.html"
+# El valor por defecto de axes es USERNAME_FIELD ("email"), pero la señal
+# user_login_failed de Django manda las credenciales con clave literal
+# "username". Sin esto, los intentos fallidos se registran con username=None
+# y el chequeo de bloqueo nunca matchea (RN-16 / T-23).
+AXES_USERNAME_FORM_FIELD = "username"
 
 # ---------------------------------------------------------------------------
 # Internacionalización y zona horaria

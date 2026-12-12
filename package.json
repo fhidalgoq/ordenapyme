@@ -1,0 +1,9 @@
+{
+  "name": "ordenapyme",
+  "private": true,
+  "description": "Herramientas de desarrollo (compilación de Tailwind CSS). No se usa en producción.",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cuenta bloqueada temporalmente · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto mt-16 max-w-md rounded-lg border border-amber-300 bg-amber-50 p-8 text-center shadow-sm">
+  <h1 class="text-xl font-semibold text-amber-900">Demasiados intentos</h1>
+  <p class="mt-2 text-sm text-amber-800">
+    Demasiados intentos. Intenta nuevamente en 15 minutos.
+  </p>
+</div>
+{% endblock %}

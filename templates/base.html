@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}OrdenaPyme{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/alpine.min.js' %}"></script>
+  <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  {% if user.is_authenticated %}
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 p-4">
+      {# TODO(P9): usar {% url 'tablero_inicio' %} cuando exista la ruta del tablero. #}
+      <a href="/" class="text-lg font-semibold text-slate-900">OrdenaPyme</a>
+      <div class="flex items-center gap-3 text-sm">
+        <span class="hidden sm:inline text-slate-500">{{ user.nombre }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">Salir</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+  {% include "partials/_mensajes.html" %}
+  <main class="mx-auto max-w-6xl p-4">
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

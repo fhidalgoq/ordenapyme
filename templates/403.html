@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acceso denegado · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto mt-16 max-w-md rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+  <h1 class="text-xl font-semibold text-slate-900">No tienes permiso para esta acción.</h1>
+  <p class="mt-2 text-sm text-slate-500">
+    Esta sección está reservada para el administrador del negocio.
+  </p>
+  {# TODO(P9): usar {% url 'tablero_inicio' %} cuando exista la ruta del tablero. #}
+  <a href="/" class="mt-6 inline-block rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Volver al tablero</a>
+</div>
+{% endblock %}

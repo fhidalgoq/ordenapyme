@@ -1,0 +1,13 @@
+{% if messages %}
+<div class="mx-auto max-w-6xl space-y-2 p-4 pb-0" role="status">
+  {% for message in messages %}
+  <div class="rounded-md border px-4 py-3 text-sm
+      {% if 'error' in message.tags %}border-red-300 bg-red-50 text-red-800
+      {% elif 'success' in message.tags %}border-green-300 bg-green-50 text-green-800
+      {% elif 'warning' in message.tags %}border-amber-300 bg-amber-50 text-amber-800
+      {% else %}border-blue-300 bg-blue-50 text-blue-800{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
