@@ -1,7 +1,11 @@
 {
   "name": "ordenapyme",
   "private": true,
-  "description": "Herramientas de desarrollo (compilación de Tailwind CSS). No se usa en producción.",
+  "description": "Compilación de Tailwind CSS en desarrollo y despliegue. El CSS generado no se versiona.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --watch"
+  },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",
     "tailwindcss": "^4.1.0"

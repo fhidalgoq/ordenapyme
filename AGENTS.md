@@ -354,8 +354,9 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 
-# Estilos (Tailwind CLI; no requiere Node en el servidor)
-npx @tailwindcss/cli -i static/css/input.css -o static/css/app.css --watch
+# Estilos (desarrollo): Node solo se usa para compilar CSS
+npm ci
+npm run watch:css       # compila a static/css/app.css (ignorado por git)
 
 # Pruebas
 pytest -q
@@ -365,8 +366,10 @@ pytest --cov=inventario --cov=ventas --cov-report=term-missing
 python manage.py cargar_demo
 python manage.py importar_catalogo --archivo datos/ejemplo.csv --negocio 1 --dry-run
 
-# Despliegue (EC2)
+# Despliegue (EC2): Node solo para compilar CSS; el runtime no lo usa
 git pull && pip install -r requirements.txt \
+  && npm ci \
+  && npm run build:css \
   && python manage.py migrate \
   && python manage.py collectstatic --noinput \
   && sudo systemctl restart ordenapyme

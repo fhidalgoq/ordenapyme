@@ -21,9 +21,8 @@ media/
 .DS_Store
 Thumbs.db
 
-# Node (solo para compilar Tailwind en desarrollo)
+# Node (solo para compilar Tailwind en desarrollo y despliegue)
 node_modules/
-package-lock.json
 
 # Cobertura
 .coverage
