@@ -1,7 +1,8 @@
-"""Tests del mixin de rol (plan.md §11: T-03; RN-08).
+"""Tests del mixin de rol (RN-08).
 
-La vista de producto llega en P7; por ahora se verifica el mecanismo
-(`SoloAdminMixin`) que la protegerá, usando `RequestFactory`.
+Cobertura parcial: comprueba el 403 del mixin. El T-03 completo
+(`test_vendedor_no_ve_costos`) se implementa en P7, cuando existan las
+vistas de producto.
 """
 
 import pytest
@@ -34,7 +35,7 @@ def vendedor(negocio_factory):
 
 
 @pytest.mark.django_db
-def test_t03_vendedor_recibe_403(vendedor):
+def test_mixin_vendedor_recibe_403(vendedor):
     """RN-08: un vendedor no accede a vistas de admin → 403 con mensaje."""
     request = RequestFactory().get("/productos/")
     request.user = vendedor
@@ -46,7 +47,7 @@ def test_t03_vendedor_recibe_403(vendedor):
 
 
 @pytest.mark.django_db
-def test_t03b_admin_pasa_el_mixin(usuario_admin):
+def test_mixin_admin_pasa(usuario_admin):
     """El administrador sí accede a las vistas protegidas."""
     request = RequestFactory().get("/productos/")
     request.user = usuario_admin
