@@ -11,15 +11,18 @@ def test_t01_login_valido_redirige_al_tablero(client, usuario_admin):
     respuesta = client.post(
         URL_LOGIN,
         {"username": usuario_admin.email, "password": "PruebaLocal-2026"},
+        follow=True,
     )
 
-    assert respuesta.status_code == 302
-    assert respuesta["Location"] == "/"
+    assert respuesta.status_code == 200
+    assert respuesta.redirect_chain[0][0] == "/"
     assert "_auth_user_id" in client.session
 
     # El acceso queda registrado (RN: último acceso).
     usuario_admin.refresh_from_db()
     assert usuario_admin.ultimo_acceso is not None
+
+    assert "Tablero" in respuesta.content.decode()
 
 
 @pytest.mark.django_db

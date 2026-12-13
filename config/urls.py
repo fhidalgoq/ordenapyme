@@ -9,8 +9,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from tablero import views as tablero_views
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("", tablero_views.inicio, name="tablero"),
     path("cuentas/", include("cuentas.urls")),
 ]
 
