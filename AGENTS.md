@@ -30,7 +30,7 @@ Se avanza **un paso por iteración**, en este orden. No se empieza el paso N+1 h
 | **P4 · Servicios de inventario** | `inventario/servicios.py`: `registrar_entrada`, `registrar_salida`, `ajustar_stock`; excepciones | T-04, T-05, T-06, T-14 en verde |
 | **P5 · Servicios de venta** | `ventas/servicios.py`: `siguiente_folio`, `registrar_venta`, `anular_venta` | T-07 a T-13, T-20 y T-21 en verde |
 | **P6 · Login y base visual** | `base.html`, `partials/`, login/logout, mixin de rol, Tailwind | T-01, T-02, T-22 y T-23 en verde; T-03 parcial (mixin), completo en P7 |
-| **P7 · CRUD inventario** | Vistas `producto_lista/crear/detalle/editar`, formularios, movimientos | Recorrido manual de alta + entrada + ajuste; reemplazar el test parcial de T-03 y T-03 real en verde |
+| **P7 · CRUD inventario y configuración** | Vistas `producto_lista/crear/detalle/editar/publicar/estado`, `movimiento_lista`, `configuracion`, formularios, movimientos; reemplazar el test parcial de T-03 | Recorrido manual de alta + entrada + ajuste; T-03 real en verde |
 | **P8 · Ventas (vistas)** | `venta_nueva`, `venta_lista`, `venta_detalle`, `venta_anular` | Una venta de 2 ítems descuenta stock y genera folio |
 | **P9 · Tablero y alertas** | `tablero/servicios.py` y vistas `/`, `/alertas/` | T-17, T-18; tablero muestra cifras del `cargar_demo` |
 | **P10 · Catálogo público** | `views_publicas.py`, `catalogo/lista.html`, `Negocio.token` | T-15; el catálogo abre sin login |

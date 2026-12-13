@@ -768,7 +768,7 @@ Ubicación: `inventario/tests/`, `ventas/tests/`, `tablero/tests/`, `cuentas/tes
 | T-20 | `test_margen_historico_no_cambia_al_subir_costo` | RN-17 |
 | T-21 | `test_venta_sin_usuario_no_es_posible` | RN-18 |
 | T-22 | `test_sesion_expira_a_los_30_minutos_de_inactividad` | RN-15 |
-| T-23 | `test_cinco_intentos_fallidos_bloquean_la_cuenta` | RN-16 (`@override_settings(AXES_ENABLED=True)`, porque en `dev` está desactivado) |
+| T-23 | `test_cinco_intentos_fallidos_bloquean_la_cuenta` | RN-16 (axes está activo en todos los entornos; ver §13) |
 
 Reglas:
 
@@ -910,7 +910,7 @@ AWS_STORAGE_BUCKET_NAME=
 AWS_S3_REGION_NAME=sa-east-1
 ```
 
-Tailwind: `npx @tailwindcss/cli -i static/css/input.css -o static/css/app.css --watch`. `input.css` contiene solo `@import "tailwindcss";`.
+Tailwind (v4, vía `package.json`): en desarrollo `npm run watch:css`; en despliegue `npm ci && npm run build:css`. Ambos compilan `static/css/input.css` → `static/css/app.css`, que no se versiona. `input.css` contiene solo `@import "tailwindcss";`.
 
 Alpine.js: se descarga **una vez** a `static/js/alpine.min.js` (versión 3.x) y se sirve desde el proyecto. **No se usa CDN en producción.** Se carga con `defer` **antes** de `static/js/app.js`, que define los componentes (`x-data`).
 
@@ -918,11 +918,11 @@ Alpine.js: se descarga **una vez** a `static/js/alpine.min.js` (versión 3.x) y 
 
 ## 14. Despliegue
 
-1. Ubuntu 24.04 en EC2 t3.micro; security group 22/80/443.
+1. Ubuntu 24.04 en EC2 t3.micro; security group 22/80/443. Node 20 LTS se instala **solo para compilar CSS** (no queda como servicio).
 2. Swap de 2 GB y `vm.swappiness=10`.
 3. PostgreSQL 16 en RDS `db.t4g.micro`, acceso solo desde la EC2.
 4. Código en `/home/ubuntu/ordenapyme`, venv en `.venv`, `.env` con permisos 600.
-5. `python manage.py migrate` y `python manage.py collectstatic --noinput`.
+5. `npm ci && npm run build:css`, `python manage.py migrate` y `python manage.py collectstatic --noinput`. El CSS se compila en el despliegue y no se versiona; Node solo se usa en este paso.
 6. Gunicorn con `systemd` (`gunicorn.service`):
 
 ```ini
