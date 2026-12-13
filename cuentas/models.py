@@ -30,6 +30,11 @@ class Negocio(models.Model):
         verbose_name_plural = "negocios"
         ordering = ["nombre"]
 
+    def save(self, *args, **kwargs):
+        if self.token:
+            self.token = self.token.strip().lower().replace(" ", "-")
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.nombre
 
@@ -93,6 +98,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
             )
 
     def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
         # `activo` reemplaza funcionalmente a `is_active`; se mantienen sincronizados.
         self.is_active = self.activo
         super().save(*args, **kwargs)
