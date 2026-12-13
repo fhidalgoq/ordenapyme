@@ -10,6 +10,7 @@ import pytest
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
+from cuentas.models import Usuario
 from inventario.excepciones import (
     ErrorDeNegocio,
     PiezaUnicaError,
@@ -355,3 +356,56 @@ def test_anular_pieza_unica_sin_reingreso_repone(negocio, usuario_admin, product
     assert pieza.stock == 1
     entrada = Movimiento.objects.get(tipo="entrada", referencia=venta.folio)
     assert entrada.cantidad == 1
+
+
+# --- F10: pertenencia al negocio en los servicios -----------------------
+
+@pytest.mark.django_db
+def test_registrar_venta_rechaza_usuario_de_otro_negocio(
+    negocio, otro_negocio, usuario_admin, producto_factory
+):
+    vendedor_ajeno = Usuario.objects.create_user(
+        email="ajeno@prueba.cl",
+        nombre="Vendedor ajeno",
+        password="PruebaLocal-2026",
+        negocio=otro_negocio,
+        rol="vendedor",
+    )
+    producto = producto_factory(stock=5)
+
+    with pytest.raises(ErrorDeNegocio, match="no pertenece a este negocio"):
+        registrar_venta(
+            negocio=negocio,
+            usuario=vendedor_ajeno,
+            canal="tienda",
+            items=_items(producto),
+        )
+
+    producto.refresh_from_db()
+    assert producto.stock == 5
+    assert Venta.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_anular_venta_rechaza_usuario_de_otro_negocio(
+    negocio, otro_negocio, usuario_admin, producto_factory
+):
+    vendedor_ajeno = Usuario.objects.create_user(
+        email="ajeno2@prueba.cl",
+        nombre="Vendedor ajeno 2",
+        password="PruebaLocal-2026",
+        negocio=otro_negocio,
+        rol="vendedor",
+    )
+    producto = producto_factory(stock=5)
+    venta = registrar_venta(
+        negocio=negocio, usuario=usuario_admin, canal="tienda", items=_items(producto)
+    )
+
+    with pytest.raises(ErrorDeNegocio, match="no pertenece a este negocio"):
+        anular_venta(venta=venta, usuario=vendedor_ajeno)
+
+    venta.refresh_from_db()
+    assert venta.estado == "confirmada"
+    producto.refresh_from_db()
+    assert producto.stock == 4

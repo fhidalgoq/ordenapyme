@@ -97,6 +97,8 @@ def registrar_venta(*, negocio: Negocio, usuario, canal: str, items: list[dict])
     respaldo), reintenta hasta 3 veces con un folio nuevo (RN-04).
     """
     _validar_carrito(canal, items)
+    if usuario is not None and usuario.negocio_id is not None and usuario.negocio_id != negocio.pk:
+        raise ErrorDeNegocio("El usuario no pertenece a este negocio.")
     agrupado = _agrupar_por_producto(items)
     productos = _bloquear_y_validar(negocio, agrupado)
 
@@ -154,12 +156,15 @@ def anular_venta(*, venta: Venta, usuario) -> Venta:
     pieza única: si el producto ya volvió a stock 1 por un reingreso manual,
     no se suma otra unidad ni se crea movimiento; queda constancia en Auditoria.
     """
+    if usuario is not None and usuario.negocio_id is not None and usuario.negocio_id != venta.negocio_id:
+        raise ErrorDeNegocio("La venta no pertenece a este negocio.")
+
     if not venta.anulable:
         raise VentaNoAnulable("Solo se pueden anular ventas confirmadas del mismo día.")
 
     folio = venta.folio
     notas_pieza_unica: dict[str, str] = {}
-    for item in venta.items.select_related("producto"):
+    for item in venta.items.select_related("producto").order_by("producto_id"):
         producto = Producto.objects.select_for_update().get(pk=item.producto_id)
         if producto.pieza_unica and producto.stock >= 1:
             notas_pieza_unica[str(item.producto_id)] = (
