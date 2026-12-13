@@ -1,11 +1,9 @@
 """Tests de bloqueo por intentos fallidos (plan.md §11: T-23; RN-16)."""
 
 import pytest
-from django.test import override_settings
 
 
 @pytest.mark.django_db
-@override_settings(AXES_ENABLED=True)
 def test_t23_cinco_intentos_fallidos_bloquean_la_cuenta(client, usuario_admin):
     """RN-16: tras 5 intentos fallidos la cuenta se bloquea 15 minutos."""
     url = "/cuentas/login/"
