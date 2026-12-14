@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load formato %}
+
+{% block titulo %}Alertas · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+  <h1 class="text-xl font-semibold text-slate-900">Alertas</h1>
+</div>
+
+{# Stock bajo (§7.9) #}
+<div class="mb-6 rounded-lg border border-slate-200 bg-white">
+  <h2 class="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">Stock bajo</h2>
+  {% if stock_bajo %}
+  <table class="w-full text-left text-sm">
+    <thead class="border-b border-slate-200 text-xs text-slate-500">
+      <tr>
+        <th class="px-4 py-2 font-medium">Producto</th>
+        <th class="px-4 py-2 font-medium">Stock</th>
+        <th class="px-4 py-2 font-medium">Mínimo</th>
+        <th class="px-4 py-2 font-medium">Sugerido a reponer</th>
+        <th class="px-4 py-2 font-medium"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila in stock_bajo %}
+      <tr class="border-b border-slate-100 last:border-0">
+        <td class="px-4 py-2">{{ fila.producto.nombre }}</td>
+        <td class="px-4 py-2 text-red-600">{{ fila.producto.stock }}</td>
+        <td class="px-4 py-2">{{ fila.producto.stock_minimo }}</td>
+        <td class="px-4 py-2 font-medium">{{ fila.sugerido }}</td>
+        <td class="px-4 py-2">
+          {% if user.es_admin %}
+          <a href="{% url 'movimiento_entrada' fila.producto.pk %}" class="text-slate-700 underline hover:text-slate-900">Registrar entrada</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="px-4 py-4 text-sm text-slate-500">Sin alertas de stock bajo.</p>
+  {% endif %}
+</div>
+
+{# Sin movimiento (60 días) #}
+<div class="rounded-lg border border-slate-200 bg-white">
+  <h2 class="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">Sin movimiento (últimos 60 días)</h2>
+  {% if sin_movimiento %}
+  <table class="w-full text-left text-sm">
+    <thead class="border-b border-slate-200 text-xs text-slate-500">
+      <tr>
+        <th class="px-4 py-2 font-medium">Producto</th>
+        <th class="px-4 py-2 font-medium">Días sin venta</th>
+        {% if es_admin %}
+        <th class="px-4 py-2 font-medium">Capital inmovilizado</th>
+        {% endif %}
+        <th class="px-4 py-2 font-medium"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila in sin_movimiento %}
+      <tr class="border-b border-slate-100 last:border-0">
+        <td class="px-4 py-2">{{ fila.producto.nombre }}</td>
+        <td class="px-4 py-2">{{ fila.dias }}</td>
+        {% if es_admin %}
+        <td class="px-4 py-2">{{ fila.capital|clp }}</td>
+        {% endif %}
+        <td class="px-4 py-2">
+          <a href="{% url 'producto_detalle' fila.producto.pk %}" class="text-slate-700 underline hover:text-slate-900">Ver ficha</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if es_admin and capital_inmovilizado %}
+  <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+    Capital inmovilizado total: <span class="font-medium">{{ capital_inmovilizado|clp }}</span>
+  </p>
+  {% endif %}
+  {% else %}
+  <p class="px-4 py-4 text-sm text-slate-500">Todos los productos se han movido en los últimos 60 días.</p>
+  {% endif %}
+</div>
+{% endblock %}

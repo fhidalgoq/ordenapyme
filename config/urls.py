@@ -14,7 +14,8 @@ from tablero import views as tablero_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", tablero_views.inicio, name="tablero"),
+    path("", tablero_views.tablero, name="tablero"),
+    path("alertas/", tablero_views.alertas, name="alertas"),
     path("cuentas/", include("cuentas.urls")),
     # plan.md §6: la configuración vive en la raíz, no bajo /cuentas/.
     path(
