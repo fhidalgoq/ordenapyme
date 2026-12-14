@@ -6,9 +6,15 @@ Rutas de productos y movimientos. Las vistas de escritura son solo admin
 
 from django.urls import path
 
-from . import views
+from . import views, views_publicas
 
 urlpatterns = [
+    # Catálogo público (plan.md §7.10): sin login.
+    path(
+        "catalogo/<slug:token>/",
+        views_publicas.catalogo,
+        name="catalogo",
+    ),
     path("productos/", views.ProductoListaView.as_view(), name="producto_lista"),
     path("movimientos/", views.MovimientoListaView.as_view(), name="movimiento_lista"),
     path("productos/nuevo/", views.ProductoCrearView.as_view(), name="producto_crear"),
