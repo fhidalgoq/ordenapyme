@@ -1,0 +1,11 @@
+sku,nombre,categoria,proveedor,condicion,precio_venta,costo,stock,stock_minimo,pieza_unica,publicado,descripcion
+JUG-001,Auto teledirigido todoterreno,Juguetes,Juguetes del Sur SPA,nuevo,29900,18000,15,4,no,si,Auto 4x4 con control remoto y batería recargable.
+JUG-002,Peluche oso grande 60 cm,Peluches,Distribuidora Andina,nuevo,19900,11000,8,3,no,si,"Peluche suave de 60 cm, lavable a máquina."
+JUE-003,Lego City set de construcción,Juguetes,Juguetes del Sur SPA,usado,24900,15000,1,0,si,no,Set usado en buen estado con caja y piezas completas.
+COL-004,Figura colección superhéroe,Coleccionables,Colección Conce,nuevo,34900,22000,6,2,no,si,Figura articulada de 18 cm con base display.
+COL-005,Carta coleccionable edición rara,Coleccionables,Colección Conce,reacondicionado,15900,9000,1,0,si,no,"Carta en estado reacondicionado, verificada por casa de cambio."
+JUE-006,Mesa de juego con piezas,Mesas y juegos,Juguetes del Sur SPA,nuevo,39900,25000,4,2,no,si,Mesa doble cara con 100 fichas y dados.
+PEL-007,Peluche conejo pequeño,Peluches,Distribuidora Andina,nuevo,9900,5500,20,6,no,si,Peluche de 25 cm ideal para regalo.
+JUG-008,Pista de autos con loop,Juguetes,Juguetes del Sur SPA,usado,17900,10000,3,1,no,si,Pista usada probada y funcionando.
+COL-009,Cómic número 1 restaurado,Coleccionables,Colección Conce,nuevo,45900,30000,2,1,no,si,Cómic restaurado con funda protectora.
+JUG-010,Bloques de construcción grandes,Juguetes,Distribuidora Andina,nuevo,14900,8000,12,5,no,si,Set de 48 piezas grandes aptas para 2 años más.

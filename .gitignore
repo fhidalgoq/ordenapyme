@@ -24,6 +24,9 @@ Thumbs.db
 # Node (solo para compilar Tailwind en desarrollo y despliegue)
 node_modules/
 
+# Generado por el importador CSV
+datos/rechazos.csv
+
 # Cobertura
 .coverage
 htmlcov/
