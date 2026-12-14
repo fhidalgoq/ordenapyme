@@ -1,0 +1,16 @@
+{# Paginación conservando los filtros actuales (excluye `page`). #}
+{% if is_paginated %}
+<nav class="mt-4 flex items-center justify-between text-sm text-slate-600">
+  <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+  <div class="flex gap-2">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% for clave, valor in request.GET.items %}{% if clave != 'page' %}&{{ clave }}={{ valor|urlencode }}{% endif %}{% endfor %}"
+       class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Anterior</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% for clave, valor in request.GET.items %}{% if clave != 'page' %}&{{ clave }}={{ valor|urlencode }}{% endif %}{% endfor %}"
+       class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Siguiente</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

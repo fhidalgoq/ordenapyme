@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ tipo|capfirst }} · {{ producto.nombre }} · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto max-w-xl">
+  <h1 class="mb-1 text-xl font-semibold text-slate-900">Registrar {{ tipo }}</h1>
+  <p class="mb-4 text-sm text-slate-500">
+    {{ producto.nombre }} · SKU: <span class="font-mono">{{ producto.sku }}</span> ·
+    Stock actual: <strong>{{ producto.stock }}</strong>
+  </p>
+
+  {% if producto.pieza_unica %}
+  <div class="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    Pieza única: solo puede venderse una unidad.
+  </div>
+  {% endif %}
+
+  <form method="post" novalidate class="rounded-lg border border-slate-200 bg-white p-6">
+    {% csrf_token %}
+    {% for campo in form %}
+      {% include "partials/_campo.html" with campo=campo %}
+    {% endfor %}
+    <div class="mt-6 flex items-center gap-3">
+      <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Confirmar {{ tipo }}</button>
+      <a href="{% url 'producto_detalle' producto.pk %}" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

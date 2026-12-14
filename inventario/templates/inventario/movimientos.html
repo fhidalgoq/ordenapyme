@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load formato %}
+
+{% block titulo %}Movimientos · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<h1 class="mb-4 text-xl font-semibold text-slate-900">Movimientos</h1>
+
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full divide-y divide-slate-200 text-sm">
+    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <tr>
+        <th class="px-4 py-3 font-medium">Fecha</th>
+        <th class="px-4 py-3 font-medium">Producto</th>
+        <th class="px-4 py-3 font-medium">Tipo</th>
+        <th class="px-4 py-3 font-medium">Cantidad</th>
+        <th class="px-4 py-3 font-medium">Motivo</th>
+        <th class="px-4 py-3 font-medium">Usuario</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for movimiento in movimientos %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 whitespace-nowrap">{{ movimiento.creado_en|fecha_corta }}</td>
+        <td class="px-4 py-3">
+          <a href="{% url 'producto_detalle' movimiento.producto.pk %}" class="font-medium text-slate-900 hover:underline">{{ movimiento.producto.nombre }}</a>
+        </td>
+        <td class="px-4 py-3">
+          {% if movimiento.tipo == "entrada" %}
+          <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Entrada</span>
+          {% elif movimiento.tipo == "salida" %}
+          <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Salida</span>
+          {% else %}
+          <span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">Ajuste</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-3">{{ movimiento.cantidad }}</td>
+        <td class="px-4 py-3">{{ movimiento.motivo }}{% if movimiento.referencia %} <span class="text-xs text-slate-400">({{ movimiento.referencia }})</span>{% endif %}</td>
+        <td class="px-4 py-3">{{ movimiento.usuario.nombre|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Todavía no hay movimientos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include "partials/_paginacion.html" %}
+{% endblock %}

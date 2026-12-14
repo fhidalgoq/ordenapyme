@@ -9,12 +9,20 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from cuentas.views import ConfiguracionView
 from tablero import views as tablero_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", tablero_views.inicio, name="tablero"),
     path("cuentas/", include("cuentas.urls")),
+    # plan.md §6: la configuración vive en la raíz, no bajo /cuentas/.
+    path(
+        "configuracion/",
+        ConfiguracionView.as_view(),
+        name="configuracion",
+    ),
+    path("", include("inventario.urls")),
 ]
 
 if settings.DEBUG:

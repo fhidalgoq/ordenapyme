@@ -1,0 +1,7 @@
+{# Renderiza un campo del formulario con su etiqueta y errores. #}
+<div class="mb-4">
+  <label for="{{ campo.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<p class="mt-1 text-xs text-slate-500">{{ campo.help_text|striptags }}</p>{% endif %}
+  {% for error in campo.errors %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+</div>

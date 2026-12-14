@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load formato %}
+
+{% block titulo %}Productos · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold text-slate-900">Productos</h1>
+  {% if user.es_admin %}
+  <a href="{% url 'producto_crear' %}" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Nuevo producto</a>
+  {% endif %}
+</div>
+
+{# Buscador y filtros (§7.3) #}
+<form method="get" class="mb-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
+  <div class="lg:col-span-2">
+    <label for="q" class="mb-1 block text-xs font-medium text-slate-500">Buscar</label>
+    <input type="text" id="q" name="q" value="{{ q }}" placeholder="Nombre o SKU"
+           class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none">
+  </div>
+  <div>
+    <label for="categoria" class="mb-1 block text-xs font-medium text-slate-500">Categoría</label>
+    <select id="categoria" name="categoria" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      <option value="">Todas</option>
+      {% for categoria in categorias %}
+      <option value="{{ categoria.pk }}" {% if filtro_categoria == categoria.pk|stringformat:"s" %}selected{% endif %}>{{ categoria.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="condicion" class="mb-1 block text-xs font-medium text-slate-500">Condición</label>
+    <select id="condicion" name="condicion" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      <option value="">Todas</option>
+      <option value="nuevo" {% if filtro_condicion == "nuevo" %}selected{% endif %}>Nuevo</option>
+      <option value="usado" {% if filtro_condicion == "usado" %}selected{% endif %}>Usado</option>
+      <option value="reacondicionado" {% if filtro_condicion == "reacondicionado" %}selected{% endif %}>Reacondicionado</option>
+    </select>
+  </div>
+  <div>
+    <label for="estado" class="mb-1 block text-xs font-medium text-slate-500">Estado</label>
+    <select id="estado" name="estado" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      <option value="">Todos</option>
+      <option value="activo" {% if filtro_estado == "activo" %}selected{% endif %}>Activo</option>
+      <option value="inactivo" {% if filtro_estado == "inactivo" %}selected{% endif %}>Inactivo</option>
+    </select>
+  </div>
+  <div>
+    <label for="disponibilidad" class="mb-1 block text-xs font-medium text-slate-500">Disponibilidad</label>
+    <select id="disponibilidad" name="disponibilidad" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      <option value="">Todos</option>
+      <option value="con_stock" {% if filtro_disponibilidad == "con_stock" %}selected{% endif %}>Con stock</option>
+      <option value="sin_stock" {% if filtro_disponibilidad == "sin_stock" %}selected{% endif %}>Sin stock</option>
+    </select>
+  </div>
+  <div>
+    <label for="tipo" class="mb-1 block text-xs font-medium text-slate-500">Tipo</label>
+    <select id="tipo" name="tipo" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      <option value="">Todos</option>
+      <option value="pieza_unica" {% if filtro_tipo == "pieza_unica" %}selected{% endif %}>Pieza única</option>
+      <option value="stock" {% if filtro_tipo == "stock" %}selected{% endif %}>Stock</option>
+    </select>
+  </div>
+  <div class="lg:col-span-5">
+    <label for="orden" class="mb-1 block text-xs font-medium text-slate-500">Ordenar por</label>
+    <select id="orden" name="orden" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm sm:w-64">
+      <option value="nombre" {% if orden == "nombre" %}selected{% endif %}>Nombre (A–Z)</option>
+      <option value="stock" {% if orden == "stock" %}selected{% endif %}>Stock (mayor primero)</option>
+    </select>
+  </div>
+  <div class="flex items-end">
+    <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Filtrar</button>
+  </div>
+</form>
+
+{# Tabla de productos: el vendedor no ve costo ni margen (RN-08) #}
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full divide-y divide-slate-200 text-sm">
+    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <tr>
+        <th class="px-4 py-3 font-medium">SKU</th>
+        <th class="px-4 py-3 font-medium">Nombre</th>
+        <th class="px-4 py-3 font-medium">Tipo</th>
+        <th class="px-4 py-3 font-medium">Condición</th>
+        <th class="px-4 py-3 font-medium">Stock</th>
+        <th class="px-4 py-3 font-medium">Precio</th>
+        <th class="px-4 py-3 font-medium">Estado</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for producto in productos %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-mono text-xs">{{ producto.sku }}</td>
+        <td class="px-4 py-3">
+          <a href="{% url 'producto_detalle' producto.pk %}" class="font-medium text-slate-900 hover:underline">{{ producto.nombre }}</a>
+        </td>
+        <td class="px-4 py-3">{{ producto.etiqueta_stock }}</td>
+        <td class="px-4 py-3">{{ producto.get_condicion_display }}</td>
+        <td class="px-4 py-3">
+          {% if producto.stock == 0 %}<span class="text-red-600">0</span>{% else %}{{ producto.stock }}{% endif %}
+        </td>
+        <td class="px-4 py-3">{{ producto.precio_venta|clp }}</td>
+        <td class="px-4 py-3">
+          {% if producto.activo %}
+          <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Activo</span>
+          {% else %}
+          <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Inactivo</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No hay productos que coincidan con la búsqueda.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include "partials/_paginacion.html" %}
+{% endblock %}
