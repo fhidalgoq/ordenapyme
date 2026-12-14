@@ -22,6 +22,7 @@ urlpatterns = [
         ConfiguracionView.as_view(),
         name="configuracion",
     ),
+    path("ventas/", include("ventas.urls")),
     path("", include("inventario.urls")),
 ]
 

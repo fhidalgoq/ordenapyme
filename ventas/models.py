@@ -66,6 +66,11 @@ class VentaItem(models.Model):
             ),
         ]
 
+    @property
+    def subtotal(self) -> int:
+        """Solo presentación: cantidad × precio unitario."""
+        return self.cantidad * self.precio_unitario
+
     def __str__(self):
         return f"{self.cantidad} × {self.producto.nombre}"
 

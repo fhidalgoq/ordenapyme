@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load formato %}
+
+{% block titulo %}Nueva venta · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+{# Datos para el buscador en memoria (Alpine, sin API — §7.7 paso 1) #}
+{{ productos_json|json_script:"productos-disponibles" }}
+{{ carrito_previo|json_script:"carrito-inicial" }}
+
+<div class="mb-4">
+  <h1 class="text-xl font-semibold text-slate-900">Nueva venta</h1>
+</div>
+
+<form method="post" x-data="ventaNueva()" @submit="sincronizar()">
+  {% csrf_token %}
+  {# El carrito viaja como JSON en este campo oculto #}
+  <input type="hidden" name="carrito" id="id_carrito">
+
+  <div class="grid gap-6 lg:grid-cols-2">
+
+    {# Paso 1: buscador por nombre o SKU, resultados en vivo (máx. 10) #}
+    <section class="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">1 · Buscar producto</h2>
+      <input type="text" x-model.debounce.150ms="q" placeholder="Nombre o SKU"
+             class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none">
+
+      <ul class="mt-3 divide-y divide-slate-100">
+        <template x-for="producto in resultados" :key="producto.id">
+          <li class="flex items-center justify-between gap-3 py-2 text-sm">
+            <div>
+              <p class="font-medium text-slate-900" x-text="producto.nombre"></p>
+              <p class="text-xs text-slate-500">
+                <span x-text="producto.sku"></span> ·
+                <span x-text="producto.pieza_unica ? 'Pieza única' : 'Stock: ' + producto.stock"></span>
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-medium" x-text="(producto.precio_venta).toLocaleString('es-CL')"></span>
+              <button type="button" @click="agregar(producto)"
+                      :disabled="producto.pieza_unica && enCarrito(producto.id)"
+                      class="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-400">
+                <span x-text="producto.pieza_unica && enCarrito(producto.id) ? 'En el carrito' : 'Agregar'"></span>
+              </button>
+            </div>
+          </li>
+        </template>
+      </ul>
+
+      <p x-show="q.trim() && resultados.length === 0" class="mt-3 text-sm text-slate-500">Sin coincidencias.</p>
+    </section>
+
+    {# Paso 2: carrito #}
+    <section class="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">2 · Carrito</h2>
+
+      <table class="min-w-full divide-y divide-slate-200 text-sm" x-show="carrito.length > 0">
+        <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="py-2 font-medium">Producto</th>
+            <th class="py-2 font-medium">Cant.</th>
+            <th class="py-2 font-medium">Precio unit.</th>
+            <th class="py-2 font-medium">Subtotal</th>
+            <th class="py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <template x-for="(linea, indice) in carrito" :key="linea.producto_id">
+            <tr>
+              <td class="py-2 pr-3">
+                <p class="font-medium text-slate-900" x-text="linea.nombre"></p>
+                <p class="text-xs text-slate-500" x-text="linea.sku"></p>
+              </td>
+              <td class="py-2 pr-3">
+                <div class="flex items-center gap-1" x-show="!linea.pieza_unica">
+                  <button type="button" @click="cambiarCantidad(indice, -1)"
+                          class="rounded border border-slate-300 px-2 text-sm hover:bg-slate-100">−</button>
+                  <span x-text="linea.cantidad"></span>
+                  <button type="button" @click="cambiarCantidad(indice, 1)"
+                          class="rounded border border-slate-300 px-2 text-sm hover:bg-slate-100">+</button>
+                </div>
+                <span x-show="linea.pieza_unica">1</span>
+              </td>
+              <td class="py-2 pr-3" x-text="(linea.precio).toLocaleString('es-CL')"></td>
+              <td class="py-2 pr-3 font-medium" x-text="(linea.precio * linea.cantidad).toLocaleString('es-CL')"></td>
+              <td class="py-2 text-right">
+                <button type="button" @click="quitar(indice)"
+                        class="text-xs font-medium text-red-600 hover:underline">Quitar</button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+
+      <p x-show="carrito.length === 0" class="py-4 text-sm text-slate-500">El carrito está vacío. Busca un producto y agrégalo.</p>
+    </section>
+  </div>
+
+  {# Paso 3: canal, total y confirmación #}
+  <section class="mt-6 rounded-lg border border-slate-200 bg-white p-4">
+    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">3 · Confirmar</h2>
+
+    <div class="grid items-end gap-4 sm:grid-cols-3">
+      <div>
+        <label for="{{ form.canal.id_for_label }}" class="mb-1 block text-xs font-medium text-slate-500">Canal de venta *</label>
+        {{ form.canal }}
+        {% if form.canal.errors %}
+        <p class="mt-1 text-sm text-red-600">{{ form.canal.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <div class="text-right sm:text-left">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total</p>
+        <p class="text-3xl font-semibold text-slate-900" x-text="'$' + total.toLocaleString('es-CL')"></p>
+      </div>
+
+      <button type="submit" :disabled="carrito.length === 0"
+              class="rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-400">
+        Confirmar venta
+      </button>
+    </div>
+  </section>
+</form>
+{% endblock %}

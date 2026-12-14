@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load formato %}
+
+{% block titulo %}Venta {{ venta.folio }} · OrdenaPyme{% endblock %}
+
+{% block contenido %}
+{# Banda de venta anulada: sin acciones (§7.8) #}
+{% if venta.estado == "anulada" %}
+<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+  Venta anulada
+</div>
+{% endif %}
+
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold text-slate-900">Venta {{ venta.folio }}</h1>
+  {% if user.es_admin and venta.anulable %}
+  <form method="post" action="{% url 'venta_anular' venta.pk %}"
+        onsubmit="return confirm('¿Seguro que quieres anular esta venta? El stock será devuelto.')">
+    {% csrf_token %}
+    <button type="submit" class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">Anular venta</button>
+  </form>
+  {% endif %}
+</div>
+
+{# Cabecera: folio, fecha, canal, vendedor y estado #}
+<div class="mb-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
+  <div>
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Folio</p>
+    <p class="font-mono font-medium">{{ venta.folio }}</p>
+  </div>
+  <div>
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Fecha</p>
+    <p>{{ venta.fecha|date:"d/m/Y H:i" }}</p>
+  </div>
+  <div>
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Canal</p>
+    <p>{{ venta.get_canal_display }}</p>
+  </div>
+  <div>
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Vendedor</p>
+    <p>{{ venta.usuario.nombre }}</p>
+  </div>
+  <div>
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Estado</p>
+    {% if venta.estado == "confirmada" %}
+    <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Confirmada</span>
+    {% else %}
+    <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Anulada</span>
+    {% endif %}
+  </div>
+</div>
+
+{# Ítems; el costo unitario solo se muestra al admin (RN-08/RN-17) #}
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full divide-y divide-slate-200 text-sm">
+    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <tr>
+        <th class="px-4 py-3 font-medium">Producto</th>
+        <th class="px-4 py-3 font-medium">SKU</th>
+        <th class="px-4 py-3 font-medium">Cantidad</th>
+        {% if mostrar_costo %}
+        <th class="px-4 py-3 font-medium">Costo unit.</th>
+        {% endif %}
+        <th class="px-4 py-3 font-medium">Precio unit.</th>
+        <th class="px-4 py-3 font-medium">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for item in venta.items.all %}
+      <tr>
+        <td class="px-4 py-3 font-medium text-slate-900">{{ item.producto.nombre }}</td>
+        <td class="px-4 py-3 font-mono text-xs">{{ item.producto.sku }}</td>
+        <td class="px-4 py-3">{{ item.cantidad }}</td>
+        {% if mostrar_costo %}
+        <td class="px-4 py-3">{{ item.costo_unitario|clp }}</td>
+        {% endif %}
+        <td class="px-4 py-3">{{ item.precio_unitario|clp }}</td>
+        <td class="px-4 py-3 font-medium">{{ item.subtotal|clp }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4 flex justify-end">
+  <div class="rounded-lg border border-slate-200 bg-white px-6 py-4 text-right">
+    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total</p>
+    <p class="text-3xl font-semibold text-slate-900">{{ venta.total|clp }}</p>
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{% url 'venta_lista' %}" class="text-sm font-medium text-slate-600 hover:underline">← Volver al listado</a>
+</div>
+{% endblock %}
