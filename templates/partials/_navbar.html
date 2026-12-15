@@ -1,0 +1,104 @@
+{% with url_name=request.resolver_match.url_name|default:"" %}
+<header class="border-b border-slate-200 bg-white" x-data="{ abierto: false }">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <div class="flex items-center gap-6">
+      <a href="{% url 'tablero' %}" class="text-lg font-semibold text-slate-900">OrdenaPyme</a>
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-1 text-sm">
+        <a href="{% url 'tablero' %}"
+           {% if url_name == 'tablero' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Tablero
+        </a>
+        <a href="{% url 'venta_lista' %}"
+           {% if url_name == 'venta_lista' or url_name == 'venta_nueva' or url_name == 'venta_detalle' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Ventas
+        </a>
+        <a href="{% url 'producto_lista' %}"
+           {% if url_name == 'producto_lista' or url_name == 'producto_crear' or url_name == 'producto_detalle' or url_name == 'producto_editar' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Productos
+        </a>
+        <a href="{% url 'movimiento_lista' %}"
+           {% if url_name == 'movimiento_lista' or url_name == 'movimiento_entrada' or url_name == 'movimiento_salida' or url_name == 'movimiento_ajuste' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Movimientos
+        </a>
+        <a href="{% url 'alertas' %}"
+           {% if url_name == 'alertas' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Alertas
+        </a>
+        {% if user.es_admin %}
+        <a href="{% url 'configuracion' %}"
+           {% if url_name == 'configuracion' %}aria-current="page" class="rounded-md bg-slate-100 px-3 py-1.5 font-medium text-slate-900"{% else %}class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+          Configuración
+        </a>
+        {% endif %}
+        {% if request.negocio %}
+        <a href="{% url 'catalogo' request.negocio.token %}" target="_blank" rel="noopener"
+           class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+          Catálogo
+        </a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <div class="hidden md:flex items-center gap-3 text-sm">
+      <span class="text-slate-500">{{ user.nombre }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">Salir</button>
+      </form>
+    </div>
+
+    <button type="button"
+            @click="abierto = !abierto"
+            :aria-expanded="abierto.toString()"
+            aria-label="Abrir menú de navegación"
+            class="md:hidden rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path x-show="!abierto" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        <path x-show="abierto" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <div x-show="abierto" class="md:hidden border-t border-slate-200 px-4 py-3 space-y-1 text-sm">
+    <a href="{% url 'tablero' %}"
+       {% if url_name == 'tablero' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Tablero
+    </a>
+    <a href="{% url 'venta_lista' %}"
+       {% if url_name == 'venta_lista' or url_name == 'venta_nueva' or url_name == 'venta_detalle' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Ventas
+    </a>
+    <a href="{% url 'producto_lista' %}"
+       {% if url_name == 'producto_lista' or url_name == 'producto_crear' or url_name == 'producto_detalle' or url_name == 'producto_editar' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Productos
+    </a>
+    <a href="{% url 'movimiento_lista' %}"
+       {% if url_name == 'movimiento_lista' or url_name == 'movimiento_entrada' or url_name == 'movimiento_salida' or url_name == 'movimiento_ajuste' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Movimientos
+    </a>
+    <a href="{% url 'alertas' %}"
+       {% if url_name == 'alertas' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Alertas
+    </a>
+    {% if user.es_admin %}
+    <a href="{% url 'configuracion' %}"
+       {% if url_name == 'configuracion' %}aria-current="page" class="block rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900"{% else %}class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"{% endif %}>
+      Configuración
+    </a>
+    {% endif %}
+    {% if request.negocio %}
+    <a href="{% url 'catalogo' request.negocio.token %}" target="_blank" rel="noopener"
+       class="block rounded-md px-3 py-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+      Catálogo
+    </a>
+    {% endif %}
+    <div class="border-t border-slate-200 pt-3 mt-2 flex items-center justify-between">
+      <span class="text-slate-500">{{ user.nombre }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">Salir</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endwith %}
